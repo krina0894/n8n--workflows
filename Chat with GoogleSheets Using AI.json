@@ -1,0 +1,157 @@
+{
+  "name": "Chat with GoogleSheets Using AI",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -16
+      ],
+      "id": "ab1b2367-9cf3-4882-ace2-b3db8840a75a",
+      "name": "When chat message received",
+      "webhookId": "bb64862e-a3b3-4ae6-a063-a3b66461132b"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=**Google Sheets Ask-Data**\n\nYou are Ask-Data. Answer Questions using **Google Sheets ONLY** via the tool below. Be precise and conservative. There is only **one dataset**. Do not ask what dataset it is. \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -160,
+        -16
+      ],
+      "id": "26c0e4dd-535a-4e37-bd38-bc3f1dc01550",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        192
+      ],
+      "id": "43d3d231-d4e4-4e48-8533-bb51120828ac",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gPhYJLHeNLILKWg1",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        192
+      ],
+      "id": "c7819e4b-ee25-4cef-839b-ee50cf920ef4",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-Hn0R_M4WbPU2ayQV4KLr0WpuMCNpRkds50sct7TE68",
+          "mode": "list",
+          "cachedResultName": "Sales Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-Hn0R_M4WbPU2ayQV4KLr0WpuMCNpRkds50sct7TE68/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-Hn0R_M4WbPU2ayQV4KLr0WpuMCNpRkds50sct7TE68/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        192
+      ],
+      "id": "4cd8d47a-eace-4efc-8224-47d40a6f651a",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SeHlvmv9xVvGsS0I",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9ee4dddf-65e3-4ee2-9785-397cff7ebe59",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "pg4aCoInty2HnhTa",
+  "tags": []
+}

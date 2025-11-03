@@ -1,0 +1,146 @@
+{
+  "name": "OpenAi image to Linekdin",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "ba97d005-fdea-4cf5-9a8c-1e760ef6bf03",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "create an image that goes well with the post as follows: {{ $json.message.content }} \n\nThis will be posted on LinkedIn. So the image needs to match the format.",
+        "options": {
+          "dalleQuality": "standard",
+          "size": "1024x1024"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "8ef7db55-fd74-452d-8b10-6c6b75d138bf",
+      "name": "Generate an image",
+      "credentials": {
+        "openAiApi": {
+          "id": "k2XiXBz2lpg4Bx8o",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "NvcIeN5_oA",
+        "text": "{{ $('Message a model').item.json.message.content }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        624,
+        0
+      ],
+      "id": "5edc7659-5e3f-4ce6-8638-e046d6227745",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "DMWmjC9a1XJ3IIkL",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a digital marketing genius."
+            },
+            {
+              "content": "Create a post that can highlight why automation is important for every business. This is going to be posted on LinkedIn by a Software Automation agency.\n\n\nNote: Do not include any additional statements like \"Here is a professional...\" we just need the text that can be posted on LinkedIn without any edits."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "4cf3db30-555d-4374-a24c-fba8c16448ff",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "k2XiXBz2lpg4Bx8o",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "30eac4ed-5377-4a4a-99b9-383e3fb58039",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "YfNwLOIpq5zfcN5r",
+  "tags": []
+}

@@ -1,0 +1,476 @@
+{
+  "name": "Daily fact generations & Reporting",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "f9e5efab-60e3-4ba9-80de-9f38b72b0bf9",
+      "name": "Daily Schedule1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "apiEndpoint",
+              "value": "https://uselessfacts.jsph.pl/api/v2/facts/random",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "webhookUrl",
+              "value": "https://webhook.site/#!/view/new",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "minFactLength",
+              "value": 50,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "692c281b-7d63-4869-88f4-67b67e78dbdb",
+      "name": "Workflow Configuration1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -96,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Workflow Configuration1').first().json.apiEndpoint }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "1bcc53c7-2ac6-4531-b2e0-0aa452b85b57",
+      "name": "Fetch Random Fact1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        128,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.all();\nconst config = $('Workflow Configuration1').first().json;\nconst results = [];\n\nfor (const item of inputData) {\n  const fact = item.json.text || '';\n  const factLength = fact.length;\n  const wordCount = fact.split(' ').length;\n  \n  results.push({\n    originalFact: fact,\n    factLength: factLength,\n    wordCount: wordCount,\n    isQualityFact: factLength >= config.minFactLength,\n    timestamp: new Date().toISOString(),\n    source: item.json.source || 'unknown',\n    language: item.json.language || 'en'\n  });\n}\n\nreturn results;"
+      },
+      "id": "41a9fdb2-a130-4309-926b-8598f206b698",
+      "name": "Process and Analyze Data1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.isQualityFact }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2c78b649-a94a-4d0d-8044-100df3e24c07",
+      "name": "Check Data Quality1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "message",
+              "value": "Quality fact processed successfully",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "processedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "ca2989cf-ac9b-46b4-8f02-58da04dcecb9",
+      "name": "Format Success Report1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "status",
+              "value": "warning",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "message",
+              "value": "Fact too short - below quality threshold",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "processedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "be051097-6a78-40cc-aa6c-756f3ea1728e",
+      "name": "Format Error Report1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Workflow Configuration1').first().json.webhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "37d17a2a-4c60-475a-9482-c1d1e16a1e7d",
+      "name": "Store Results1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1024,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1SVNfjRGc9aCrVmYnlhQXwC-zzXaU579QbhuvivlueHc/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SVNfjRGc9aCrVmYnlhQXwC-zzXaU579QbhuvivlueHc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "originalFact": "={{ $json.originalFact }}",
+            "factLength": "={{ $json.factLength }}",
+            "wordCount": "={{ $json.wordCount }}",
+            "status": "={{ $json.status }}",
+            "message": "={{ $json.message }}",
+            "processedAt": "={{ $json.processedAt }}",
+            "Time": "={{ $json.timestamp }}",
+            "Language": "={{ $json.language }}",
+            "Quality": "={{ $json.isQualityFact }}"
+          },
+          "matchingColumns": [
+            "Data"
+          ],
+          "schema": [
+            {
+              "id": "originalFact",
+              "displayName": "originalFact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "factLength",
+              "displayName": "factLength",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "wordCount",
+              "displayName": "wordCount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "processedAt",
+              "displayName": "processedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quality",
+              "displayName": "Quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Language",
+              "displayName": "Language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1248,
+        592
+      ],
+      "id": "bfaebc6b-a646-4276-b7a3-c8afd583362e",
+      "name": "Append row in sheet1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Schedule1": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration1": {
+      "main": [
+        [
+          {
+            "node": "Fetch Random Fact1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Random Fact1": {
+      "main": [
+        [
+          {
+            "node": "Process and Analyze Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process and Analyze Data1": {
+      "main": [
+        [
+          {
+            "node": "Check Data Quality1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Data Quality1": {
+      "main": [
+        [
+          {
+            "node": "Format Success Report1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Error Report1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Success Report1": {
+      "main": [
+        [
+          {
+            "node": "Store Results1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Report1": {
+      "main": [
+        [
+          {
+            "node": "Store Results1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Results1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "403a9448-7774-4edf-b352-ec54f8bda333",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "6QuXPfNc5Ba2Gv5F",
+  "tags": []
+}

@@ -1,0 +1,93 @@
+{
+  "name": "GoogleSheets-2-Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1xhRSAikNbpdNo7viHs9KGUCdPuKfLiahuQYI_6P3Zno/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2054324393,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xhRSAikNbpdNo7viHs9KGUCdPuKfLiahuQYI_6P3Zno/edit#gid=2054324393"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -144
+      ],
+      "id": "1b9e3935-9366-4a1d-956e-689176e1c220",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "fAmzndAOEK9tdJ4H",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Testing On App Event",
+        "emailType": "text",
+        "message": "=Hello {{ $json.Name }},\n\nThis is just a test email being sent from n8n flow.\n\nregards,\nKrina Darji\nABCD",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -160,
+        -144
+      ],
+      "id": "9cd45b57-f3b1-424a-85eb-8af50fc305f6",
+      "name": "Send a message",
+      "webhookId": "c1d27d56-e5a7-469c-a9ff-9979d3f50029",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mVgxQGQH2r0Ge5eU",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "46e35043-a212-4b23-83f5-ef866f47bcfd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "Ra4UTbQ52Z563GVM",
+  "tags": []
+}

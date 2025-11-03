@@ -1,0 +1,243 @@
+{
+  "name": "Connect with gemini API",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2ccff436-7fa8-49e3-9ce3-aa1e13b8aa3c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are an expert AI research assistant. your task is to search and identify two newly launched trending AI websites or tools that have gained significant attention on the internet in the last 48 hours.\n\nInstructions:\n\n1.  **Research recent news, newsletters, social media content and trends, AI news YouTube channels, and technology resources** to find the most talked-about or newly launched AI websites or tools from the past 48 hours.\n2.  **Focus strictly on tools or websites** that have a discernible launch or a significant surge in popularity within the last 48 hours.\n3.  **Ensure the information for each tool is factual and derived from current internet data.**\n\nGive the output with following formatting:\n\n* Each tool will start with '-->'\n* Each of the fields will have key::value pairing, like 'Release-Data::12-Dec-2024' and so on.\n* Each field must be separated by ';;'.\n\nFor each, provide:\n\n1.  **Tool-Name::** [The full name of the AI tool or website]\n2.  **Website-URL::** [The official website link for the tool]\n3.  **Release-Date::** [The most recent date the tool was launched or gained significant traction (e.g., 20-Dec-2024)]\n4.  **Category::** [A brief category tag (e.g., 'Image Generator', 'AI Video Editing', 'Productivity', 'Code Assistant')]\n5.  **One-Sentence-Description::** [A concise, one-sentence explanation of what the tool does]\n6.  **Trending-Source::** [The primary source where you observed the trend/attention (e.g., 'Reddit r/singularity', 'TechCrunch article', 'Prominent AI Newsletter', 'Major AI Influencer X Post')]\n\n**Example of the required output format (Do NOT include this example in your final output):**\n\n-->Tool-Name::GenieX AI;;Website-URL::https://geniex.ai;;Release-Date::02-Nov-2025;;Category::Code Assistant;;One-Sentence-Description::GenieX AI is a novel coding assistant that converts natural language instructions into multi-language Dockerfiles and Kubernetes manifests.;;Trending-Source::Hacker News Top 5;;\n-->Tool-Name::MindSculpt;;Website-URL::https://mindsculpt.io;;Release-Date::01-Nov-2025;;Category::Brainstorming Tool;;One-Sentence-Description::MindSculpt uses a custom large language model to help teams rapidly prototype business ideas by mapping user stories to potential revenue streams.;;Trending-Source::Twitter AI Trends",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        240,
+        0
+      ],
+      "id": "9fe0a76a-b018-47c2-857d-83946a573d1f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        256
+      ],
+      "id": "ecdc3bff-b59e-401e-8cb8-47f16338d448",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rUPQOlYZoZ7V7DHg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/17VrhZhx_ISpkrdvlBpKW3q0u1KfjYcpiHO77xaggXT4/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17VrhZhx_ISpkrdvlBpKW3q0u1KfjYcpiHO77xaggXT4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['Tool-Name'] }}",
+            "URL": "={{ $json['Website-URL'] }}",
+            "Release Date ": "={{ $json['Release-Date'] }}",
+            "Description": "={{ $json['One-Sentence-Description'] }}",
+            "Main Features": "={{ $json.Category }}",
+            "Why is it trending?": "={{ $json['Trending-Source'] }}"
+          },
+          "matchingColumns": [
+            "Date"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Release Date ",
+              "displayName": "Release Date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Main Features",
+              "displayName": "Main Features",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Why is it trending?",
+              "displayName": "Why is it trending?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reference Video",
+              "displayName": "Reference Video",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        0
+      ],
+      "id": "0938addd-d3b3-462b-869f-4289d9cb9d1c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GFyxDHYGRCdu0tvA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "instructions": "text  Read the data text from Basic LLM chain output and split the data into multiple records. Key::value pair is formatted in this way. Remove any extra spaces added in tabular data. Each record starts with --> ",
+        "codeGeneratedForPrompt": "text  Read the data text from Basic LLM chain output and split the data into multiple records. Key::value pair is formatted in this way. Remove any extra spaces added in tabular data. Each record starts with --> ",
+        "jsCode": "const rawText = $(\"Basic LLM Chain\").all()[0]?.json?.text;\nconst records = rawText.split(\"-->\").filter(Boolean);\nconst formattedRecords = records.map((record) => {\n  const pairs = record.split(\";;\").filter(Boolean);\n  const formattedRecord = {};\n  pairs.forEach((pair) => {\n    const [key, value] = pair.split(\"::\").map((str) => str.trim());\n    formattedRecord[key] = value;\n  });\n  return { json: formattedRecord };\n});\nreturn formattedRecords;\n"
+      },
+      "type": "n8n-nodes-base.aiTransform",
+      "typeVersion": 1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "ae5d51e3-3d44-4507-a8b1-df2c2e0b1d1b",
+      "name": "AI Transform"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "AI Transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Transform": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2bfad87b-c514-4982-931c-854c438f4456",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "9l8YV5RVnxnu7K8m",
+  "tags": []
+}

@@ -1,0 +1,109 @@
+{
+  "name": "Automate Email responses from Form submission",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Join our vibrant community",
+        "formDescription": "=Fill out the form to join the fastest-growing community of NoCode devs.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "placeholder": "Type your full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Whatsapp Number ",
+              "placeholder": "Add your phone number with country code",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What is your current professional level?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Student"
+                  },
+                  {
+                    "option": "Working Professional"
+                  },
+                  {
+                    "option": "Founder"
+                  },
+                  {
+                    "option": "Others"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Join the community"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6089cec3-64dc-4ff8-867b-170ebbc68d1a",
+      "name": "On form submission",
+      "webhookId": "48a8cb9e-2301-487c-ac37-61656c75dd1d"
+    },
+    {
+      "parameters": {
+        "toRecipients": "={{ $json.Email }}",
+        "bodyContent": "Welcome to ABCD community",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c5ce11f3-fe90-4928-a994-67fe5fce0fdc",
+      "name": "Send a message",
+      "webhookId": "10644be6-f32e-41dd-b2fe-c68e2ded6b95",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "ZwU595xVjLAB6XnN",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bcc65d02-9507-4286-b4b8-f794bed09fe4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "U3RAwe2TrpCVVum5",
+  "tags": []
+}

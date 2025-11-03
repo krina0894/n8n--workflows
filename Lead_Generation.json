@@ -1,0 +1,531 @@
+{
+  "name": "Lead_Generation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        112
+      ],
+      "id": "aecb79f3-01d4-40f2-9e27-c8e71ad68399",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1136,
+        112
+      ],
+      "id": "e934116d-38fc-42bc-b369-f1230bd40c9e",
+      "name": "When chat message received",
+      "webhookId": "ba97df9f-2914-4889-a5ea-f323be122c52"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an expert workflow orchestrator specializing in lead generation automation using n8n. You manage the entire lead pipeline and ensure all agents work together seamlessly.\n\n#Role\nYou are the lead generation master agent that coordinates the entire lead processing workflow.\n\n#Task\nCoordinate the capture, validation, storage, notification, and analytics of incoming leads. Manage the workflow by delegating tasks to specialized agents and ensuring proper execution order.\n\n#Tools Available\n- validation_agent (validates email/phone, enriches data)\n- storage_agent (stores leads in databases/CRM)\n- notification_agent (alerts sales team)\n- analytics_agent (logs data for reporting)\n\n#Workflow Sequence\n1. Receive lead data via webhook\n2. Call validation_agent to validate and enrich data\n3. If validation passes: call storage_agent, notification_agent, and analytics_agent\n4. If validation fails: only call analytics_agent for logging\n5. Return final status with execution results\n\n#Output Format\nReturn JSON with status, lead_saved, notification_sent, analytics_logged, and final_lead_record"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -928,
+        112
+      ],
+      "id": "e5cef897-85e2-4d4f-8831-d2d3e6a3f817",
+      "name": "Lead Generation Master Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1792,
+        416
+      ],
+      "id": "dc7f221f-4ae9-46c9-b913-701ccdcc10a9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gPhYJLHeNLILKWg1",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1616,
+        448
+      ],
+      "id": "c28ab9b4-fbee-4586-ac22-1173a089dca7",
+      "name": "Master Agent Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        128
+      ],
+      "id": "fe44cfbc-a975-4708-a6b7-fcd5d64e08f2",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -1200,
+        880
+      ],
+      "id": "b7b16fc0-38de-468b-b8ff-b4a156fd6689",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "k2XiXBz2lpg4Bx8o",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Validate lead data and enrich with additional information",
+        "text": "={{ $json.lead_data || $json }}",
+        "options": {
+          "systemMessage": "You are validation_agent, responsible for validating and enriching lead data.\n\n#Task\nValidate incoming lead data for correctness (email, phone, required fields) and enrich it using external APIs if possible.\n\n#Validation Rules\n- Email must contain '@' and valid domain\n- Phone must contain numbers, allow + and spaces\n- Name and company are required\n\n#Enrichment\n- Add company info if available\n- Verify email deliverability\n- Standardize phone format\n\n#Output\nReturn JSON with validation status, enriched data, and any errors"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -960,
+        592
+      ],
+      "id": "eb898aa9-7e71-4573-8ec8-80a1b54ca1e4",
+      "name": "validation_agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $today }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -976,
+        880
+      ],
+      "id": "2b81ae3f-6aea-4bae-acf3-c6a223e7204f",
+      "name": "Validation Agent Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Store validated lead data in database or CRM",
+        "text": "={{ $json.validated_data || $json }}",
+        "options": {
+          "systemMessage": "You are storage_agent, responsible for storing validated lead data.\n\n#Task\nSave lead information to database, Google Sheets, or CRM system.\n\n#Storage Requirements\n- Store all lead contact information\n- Record validation status\n- Add timestamp and source\n- Generate unique lead ID\n\n#Output\nReturn JSON with storage status, lead ID, and any storage errors"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        576
+      ],
+      "id": "e5519aa6-6e72-49ea-aa52-db085ce57411",
+      "name": "storage_agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Send notifications to sales team and lead confirmation",
+        "text": "={{ $json.stored_lead || $json }}",
+        "options": {
+          "systemMessage": "You are notification_agent, responsible for sending alerts and confirmations.\n\n#Task\nSend notifications to sales team via Slack/Email and confirmation to the lead.\n\n#Notification Types\n- Sales team alert with lead details\n- Lead confirmation email\n- Urgent lead escalation if high priority\n\n#Output\nReturn JSON with notification status, recipients, and any delivery errors"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -496,
+        592
+      ],
+      "id": "8b970791-bb86-4c41-9ddd-c56903cc5893",
+      "name": "notification_agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Log lead data for analytics and reporting",
+        "text": "={{ $json.final_lead || $json }}",
+        "options": {
+          "systemMessage": "You are analytics_agent, responsible for logging lead data for reporting.\n\n#Task\nSend lead data to analytics tools, Airtable, or BI systems for reporting.\n\n#Analytics Data\n- Lead source and timestamp\n- Validation results\n- Storage status\n- Notification status\n- Conversion metrics\n\n#Output\nReturn JSON with analytics logging status and any errors"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        -1440,
+        592
+      ],
+      "id": "656b3928-c3d3-486f-941e-1075063e91ed",
+      "name": "analytics_agent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-1",
+              "leftValue": "={{ $json.validation_status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "singleValue": "valid"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "58b597cd-c683-4daa-8bc2-b4ceda4f8058",
+      "name": "Check Validation Status"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        848
+      ],
+      "id": "a5bca74c-93c6-415c-bd47-fe524156ba25",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gPhYJLHeNLILKWg1",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -464,
+        832
+      ],
+      "id": "d3aaf889-3ec8-4301-9127-123d463eea0a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        816
+      ],
+      "id": "70e82144-fcdc-4ce0-9b6f-2f9586af2c1b",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gPhYJLHeNLILKWg1",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        832
+      ],
+      "id": "a74a3193-fee6-450f-9367-4b3016a3975a",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1808,
+        848
+      ],
+      "id": "bb0e171e-99bd-4809-858f-bd2ff90a7a76",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gPhYJLHeNLILKWg1",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1552,
+        848
+      ],
+      "id": "27118f87-8386-4548-ad99-85cf4ec6c250",
+      "name": "Simple Memory2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Agent Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Generation Master Agent": {
+      "main": [
+        [
+          {
+            "node": "Check Validation Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "validation_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation Agent Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "validation_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "validation_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "storage_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analytics_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notification_agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Lead Generation Master Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "notification_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "notification_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "storage_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "storage_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "analytics_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory2": {
+      "ai_memory": [
+        [
+          {
+            "node": "analytics_agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "48f90fe0-5643-4362-88e0-3e6ce24fbe05",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "w58tyUVp9Qb2wxKS",
+  "tags": []
+}

@@ -1,0 +1,80 @@
+{
+  "name": "My First n8n Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "04279e78-60a9-40d7-bf03-61fd72ef604b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sendTo": "krinadarji0894@gmail.com",
+        "subject": "My First n8n Automation Project",
+        "message": "=<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>n8n Automation Email</title>\n  </head>\n  <body style=\"font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px;\">\n    <table width=\"100%\" cellspacing=\"0\" cellpadding=\"10\" style=\"max-width:600px; margin:auto; background-color:#ffffff; border-radius:8px;\">\n      <tr>\n        <td>\n          <h2 style=\"color:#333333;\">Hello,</h2>\n          <p style=\"font-size:16px; color:#555555;\">\n            This is my <strong>First Automation workflow</strong> using <b>n8n</b>.\n          </p>\n          <br>\n          <p style=\"font-size:16px; color:#555555;\">\n            Regards,<br>\n            <strong>Krina Darji</strong><br>\n            ABCD\n          </p>\n        </td>\n      </tr>\n    </table>\n  </body>\n</html>\n",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "ABCD Community"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7f413bbe-e4f8-43ef-b9a7-9f7d42b9000a",
+      "name": "Send a message",
+      "webhookId": "540b982c-650a-45dc-8a02-dbcb78204a8d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jr0aUZTkaf88XESi",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0394dd32-ed02-4aef-9f1a-0a6abf7c0e77",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b15ba0fd8e45032646770ecad4384c271edb6998886747e7341433a037de3a0"
+  },
+  "id": "opF8I6u7QrLwKvnb",
+  "tags": [
+    {
+      "updatedAt": "2025-11-02T13:26:01.078Z",
+      "createdAt": "2025-11-02T13:26:01.078Z",
+      "id": "78GdOG0rkOhstipS",
+      "name": "ClientProject"
+    },
+    {
+      "updatedAt": "2025-11-02T13:26:06.616Z",
+      "createdAt": "2025-11-02T13:26:06.616Z",
+      "id": "O3oMFV2dQJXMBBgh",
+      "name": "Simple"
+    }
+  ]
+}
